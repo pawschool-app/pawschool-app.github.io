@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PawSchool Fast Track</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: 30-day roadmap — dark header with track switch + progress, week sections of day cards, then guides */
+:root{--bg:#f3f6f2;--surface:#ffffff;--surface-2:#e7eee6;--line:#d3ddd2;--fg:#16241c;--muted:#5a6b60;
+  --night:#0f2a20;--night-ink:#f2f7f3;--field:#1f5c45;--field-ink:#ffffff;--field-soft:#d8ebe1;--ball:#e3e84a;--ball-ink:#1d2410;--bad:#c2412d;
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1713;--surface:#16211b;--surface-2:#1d2b23;--line:#2b3b31;--fg:#e6efe8;--muted:#97a99d;
+  --night:#0a1d16;--night-ink:#f2f7f3;--field:#5fc596;--field-ink:#0b1a12;--field-soft:#1e3a2c;--ball:#dfe45a;--ball-ink:#1d2410;--bad:#ef7a64;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--surface:#16211b;--surface-2:#1d2b23;--line:#2b3b31;--fg:#e6efe8;--muted:#97a99d;
+  --night:#0a1d16;--night-ink:#f2f7f3;--field:#5fc596;--field-ink:#0b1a12;--field-soft:#1e3a2c;--ball:#dfe45a;--ball-ink:#1d2410;--bad:#ef7a64;color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;margin:0;text-wrap:balance}
+p,ul{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.head{background:var(--night);color:var(--night-ink)}
+.head .wrap{padding-block:36px 30px;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ball)}
+.head h1{font-size:clamp(2rem,6vw,2.9rem);font-weight:800}
+.head p{opacity:.88;max-width:56ch}
+.switch{display:inline-flex;background:rgba(255,255,255,.1);border-radius:999px;padding:4px;gap:4px;align-self:flex-start}
+.switch button{border:0;background:none;color:var(--night-ink);padding:8px 18px;border-radius:999px;font-weight:700}
+.switch button[aria-pressed="true"]{background:var(--ball);color:var(--ball-ink)}
+.prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar{flex:1;min-width:160px;height:10px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ball);border-radius:99px;transition:width .4s}
+.prog b{font-family:var(--f-mono);font-size:.9rem;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;font-size:.92rem}
+.btn-ball{background:var(--ball);color:var(--ball-ink)}
+.btn-ghost{background:rgba(255,255,255,.12);color:var(--night-ink)}
+main.wrap{padding-block:30px 60px;display:flex;flex-direction:column;gap:34px}
+.week{display:flex;flex-direction:column;gap:12px}
+.week-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.week-head h2{font-size:1.45rem}
+.week-head span{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.week > p{color:var(--muted)}
+.days{display:flex;flex-direction:column;gap:8px}
+.day{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.day.next{border:2px solid var(--field);box-shadow:0 0 0 4px var(--field-soft)}
+.day.check{background:var(--field-soft);border-color:transparent}
+.day.done{opacity:.62}
+.dnum{width:46px;height:46px;border-radius:12px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:var(--f-display);font-weight:800;font-size:1.2rem;flex:none}
+.dnum small{font-family:var(--f-body);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+.day.done .dnum{background:var(--field);color:var(--field-ink)}
+.day.done .dnum small{color:inherit}
+.dbody{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dbody h3{font-family:var(--f-body);font-size:1.05rem;font-weight:800}
+.dbody p{font-size:.95rem}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.chip.goal{background:var(--ball);color:var(--ball-ink)}
+.meta a{font-size:.85rem;font-weight:700;color:var(--field)}
+.tick{width:28px;height:28px;accent-color:var(--field);margin-top:8px;cursor:pointer}
+.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{font-size:1.3rem}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:700;cursor:pointer}
+details p{margin-top:8px;color:var(--muted);font-size:.95rem}
+.tier{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:var(--surface-2)}
+.tier b{font-size:.95rem}
+.tier span{font-size:.9rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+footer .wrap{padding-block:20px;display:flex;gap:18px;flex-wrap:wrap}
+footer a{color:var(--fg);font-weight:600}
+@media (max-width:480px){.day{grid-template-columns:auto 1fr;}.tick{grid-column:2;justify-self:start;margin-top:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="head"><div class="wrap">
+  <span class="eyebrow">PawSchool Fast Track · 30-day plan</span>
+  <h1 id="title">Your 30-Day Dog Plan</h1>
+  <p>One mission per day. Do the mission, hit the goal, tick the box. On checkpoint days, test the week's skills before you move on.</p>
+  <div class="switch" role="group" aria-label="Choose track"><button data-track="dog" aria-pressed="true">Dog track</button><button data-track="cat" aria-pressed="false">Cat track</button></div>
+  <div class="prog"><div class="bar"><i id="bar"></i></div><b id="count">0 / 30 days</b></div>
+  <div class="row"><a class="btn btn-ball" id="todayBtn" href="#">Go to today's mission</a><a class="btn btn-ghost" href="app.html">Open PawSchool lessons</a></div>
+</div></header>
+
+<main class="wrap">
+  <div id="plan" style="display:flex;flex-direction:column;gap:34px"></div>
+
+  <section class="guides">
+    <div class="panel">
+      <h2>"Stuck?" troubleshooting</h2>
+      <div id="trouble"></div>
+    </div>
+    <div class="panel">
+      <h2>Treat guide</h2>
+      <p class="muted" style="color:var(--muted)">Match the reward to the difficulty. Hard tasks need better pay.</p>
+      <div class="tier"><b>Low value · easy, familiar tasks</b><span>Kibble from today's meal, dry cat treats. Use indoors for skills your pet already knows.</span></div>
+      <div class="tier"><b>Medium value · new skills at home</b><span>Soft training treats, small cheese cubes (dogs), freeze-dried chicken or fish.</span></div>
+      <div class="tier"><b>High value · outdoors, recall, handling</b><span>Plain cooked chicken, lickable cat treats, tiny pieces of hot dog for dogs. Save these for recall, nail trims and the vet.</span></div>
+      <div class="tier"><b>Rules</b><span>Pea-sized pieces. Count treats toward daily calories (under 10%). Never use chocolate, grapes, raisins, onion, garlic or anything with xylitol.</span></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a><a href="privacy.html#unsubscribe">Unsubscribe</a><span>Support: agenciaeg03@gmail.com</span></div></footer>
+
+<script>
+const L = id => `app.html#lesson-${id}`;
+const PLAN = {
+ dog: {
+  title: "Your 30-Day Dog Plan",
+  weeks: [
+   {t:"Week 1 · Attention & Foundations", d:"Build the focus every other skill depends on.", days:[
+    ["Name recognition, quiet room","Follow the Name Recognition lesson steps 1–3. Two short sessions today.","10 reps × 2 sessions","name"],
+    ["Name in new rooms + charge the clicker","Practice name calls in 3 different rooms. Then charge the clicker: click, treat, 10 times.","8/10 head turns","name"],
+    ["Sit with a lure","Sit lesson steps 1–2. Lure the sit and mark the moment the rear touches the floor.","10 reps","sit"],
+    ["Sit with a hand signal","Fade the lure: same hand motion, empty hand, reward from the other hand.","10 reps, 8 correct","sit"],
+    ["Sit on the word + short duration","Say \"Sit\" once, then signal. Wait 1–3 seconds before marking. Release with \"Okay!\".","3-second sit, 8/10","sit"],
+    ["Set the feeding routine","Do the Feeding Routine lesson. Measure meals and keep part of each meal as training rewards.","Meals measured all day","feeding"],
+    ["Checkpoint 1","Test in a room you didn't train in. Name: does your dog look at you? Sit: does the word alone work? If yes, move on. If not, repeat days 4–5.","Name 8/10 · Sit 8/10","sit",true]]},
+   {t:"Week 2 · Calm Control", d:"Positions and self-control that stop jumping and door-dashing.", days:[
+    ["Down with a lure","Down lesson steps 1–3. Lure straight down, then slide out. Reward on the floor.","8 reps","down"],
+    ["Down with a hand signal","Palm-down hand signal with an empty hand. Reward from the other hand.","8 reps, 6 correct","down"],
+    ["Down on the word + Stay for 2–5 s","Add the word \"Down\". Then start Stay: sit, \"Stay\", wait 2–5 seconds, reward, release.","5-second stay","stay"],
+    ["Stay duration","Build stays to 10, then 20 seconds. Mix in easy short ones.","20-second stay","stay"],
+    ["Stay distance","Shorten the time again and add 1, 2, then 3 steps back. Return to reward.","3 steps, 5 seconds","stay"],
+    ["Polite greetings","Jumping lesson. Have a helper approach 5–10 times. Four paws on the floor or a sit earns the hello.","Sits for 3 of 5 approaches","jumping"],
+    ["Checkpoint 2","Test: Down on the word, a 20-second stay at 3 steps, and a calm greeting with a visitor. Repeat any day you miss.","Down 8/10 · Stay 20 s","stay",true]]},
+   {t:"Week 3 · Real World", d:"Recall and leash skills outside, with distractions added slowly.", days:[
+    ["Recall indoors","Recall lesson steps 1–3. Pick your recall word, call from 2 m, back away, collar touch, jackpot.","10 recalls","recall"],
+    ["Recall game","Play the back-and-forth recall game with a partner. End while your dog still wants more.","10 recalls, all fast","recall"],
+    ["Leash reward zone","Loose Leash lesson steps 1–2 indoors. Reward at the seam of your pants every 1–2 steps.","15 rewards at your leg","leash"],
+    ["Be a tree","Outside, stop every time the leash gets tight. Walk on when it loosens. Turn around if pulling continues.","10-minute walk","leash"],
+    ["Recall on a long line","In a park, on a 5–10 m line, call when your dog is mildly distracted. Release back to play sometimes.","8/10 on long line","recall"],
+    ["Brain day","Enrichment lesson: a 20-minute sniff walk and one food puzzle meal. No new training today.","Sniff walk + puzzle","enrich"],
+    ["Checkpoint 3","Test recall on the long line with mild distractions and one block of loose leash walking.","Recall 8/10 · 1 block loose","leash",true]]},
+   {t:"Week 4 · Lock It In", d:"Fix the noisy and stressful habits and prove every cue in new places.", days:[
+    ["Barking triggers","Barking lesson. Note every bark today: time and trigger. Start \"Thank you\" + treat toss.","Trigger list written","barking"],
+    ["Home alone, step 1","Alone lesson steps 1–2. Set up the safe zone and practice departure cues (keys, shoes) until boring.","20 cue reps, no reaction","alone"],
+    ["Tiny absences","Step out for 5 s, 30 s, then 1 minute. Come back calmly before your dog gets stressed.","1 minute, calm","alone"],
+    ["Proof in a new place","Take Sit, Down and Stay to the yard, a quiet street or a park. Expect to make it easier at first.","Sit · Down · Stay 6/10","sit"],
+    ["Teeth + 2–5 min alone","Tooth Brushing lesson steps 1–2: taste test and touching teeth. Then a 2–5 minute absence.","30-second session","teeth"],
+    ["Paw handling","Nail Trims lesson step 1. Touch, then hold each paw, treat every time.","4 paws handled calmly","nails"],
+    ["Checkpoint 4","Run all cues in a new place: name, sit, down, stay, recall. Note what needs more work.","All cues 8/10","recall",true],
+    ["Busier place","Practice recall (on long line) and loose leash in a busier park or street. Use high value treats.","15-minute session","leash"],
+    ["Graduation","Run through every cue one more time and log the results in the Training Log. Keep 5 minutes of practice a day to maintain skills.","Log your results","stay"]]}
+  ]
+ },
+ cat: {
+  title: "Your 30-Day Cat Plan",
+  weeks: [
+   {t:"Week 1 · Home Setup & Trust", d:"Set up the home so good habits are easy, and start clicker work.", days:[
+    ["Litter box setup","Litter Box lesson. One box per cat plus one, unscented clumping litter, quiet spots.","Boxes set up","litter"],
+    ["Charge the clicker","Click, then give a tiny treat. 10 times, twice today.","10 clicks × 2","catclicker"],
+    ["Scratching post","Scratching lesson steps 1–3. Place the post next to the furniture and use a wand toy on it.","3 scratches rewarded","scratch"],
+    ["Feeding routine","Feeding Routine lesson. Measure meals and plan small meals across the day.","Meals measured","feeding"],
+    ["Hunting play","Enrichment lesson: two 10–15 minute wand play sessions. End with a catch, then food.","2 play sessions","enrich"],
+    ["Paw lift","High Five lesson step 2. Hold a closed fist above head height, click any paw lift.","5 clicks","catclicker"],
+    ["Checkpoint 1","Is your cat using the box and scratching the post? Does your cat look at you after a click? If yes, move on.","Box · Post · Click","catclicker",true]]},
+   {t:"Week 2 · Clicker Skills & Carrier", d:"Teach a real trick and make the carrier part of the furniture.", days:[
+    ["Shape the touch","High Five step 3. Click only when the paw touches your hand.","5 touches","catclicker"],
+    ["Add the cue","Say \"High five!\" just before showing your palm. Click and treat the touch.","5 reps","catclicker"],
+    ["Carrier out","Carrier lesson step 1. Leave it open with a soft blanket. Drop a treat near it.","Carrier in a favorite room","carrier"],
+    ["Treats inside","Carrier step 2–3. Treats at the entrance, then inside. Click when your cat walks in.","3 voluntary entries","carrier"],
+    ["High five anywhere","High five in two different rooms, at random times of day.","5 reps total","catclicker"],
+    ["Food puzzle","Feed one meal from a puzzle toy or scattered in a towel.","1 puzzle meal","enrich"],
+    ["Checkpoint 2","Test: high five on cue and walking into the carrier on their own.","High five 4/5 · Carrier entry","carrier",true]]},
+   {t:"Week 3 · Handling", d:"Make teeth, paws and the closed carrier door no big deal.", days:[
+    ["Toothpaste taste","Tooth Brushing step 1–2. Let your cat lick pet toothpaste from your finger.","3 tastes","teeth"],
+    ["Touch the teeth","Lift the lip and rub the canine teeth with paste on your finger. Under 30 seconds.","2 short sessions","teeth"],
+    ["Paw touches","Nail Trims step 1. Touch a paw for 1 second, then treat. Build to pressing each toe.","10 touches","nails"],
+    ["Door closed briefly","Carrier step 4. While your cat eats inside, close the door for 2 seconds and open it.","Door closed 10 s","carrier"],
+    ["Meet the clipper","Nail Trims step 2. Show the clipper, treat. Make the click sound near the paw, treat.","5 pairings","nails"],
+    ["Try the brush","Tooth Brushing step 4. Finger brush, outer surfaces, a few teeth only.","3–4 teeth brushed","teeth"],
+    ["Checkpoint 3","Test: calm paw handling, door closed for 30 seconds, a few teeth brushed.","Calm for all three","nails",true]]},
+   {t:"Week 4 · Lock It In", d:"Real trims, real car rides and habits that stick.", days:[
+    ["Carrier walk","Carrier step 5. Lift the carrier and walk around the house, then open and treat.","2 short walks","carrier"],
+    ["Trim one nail","Clip just the tip of one nail. Jackpot of treats. Stop for the day.","1 nail","nails"],
+    ["Short car ride","A 2-minute car ride that ends back home with treats.","1 calm ride","carrier"],
+    ["Move the post","If your cat uses the post well, move it a few centimeters toward where you want it.","Post used after move","scratch"],
+    ["Full brushing","Brush the outer surfaces of the whole mouth in about 1 minute.","1-minute brush","teeth"],
+    ["High five in a new place","Ask for a high five in a room or spot you never trained in.","3/5 correct","catclicker"],
+    ["Checkpoint 4","Review: box, post, high five, carrier ride, one nail trim, brushing. Note what needs more practice.","All 6 done","carrier",true],
+    ["Toy rotation","Put away all but 3–4 toys. Plan to swap them weekly.","Toys rotated","enrich"],
+    ["Graduation","Do a high five, a carrier entry and a quick tooth brush. Log the results in the Training Log and keep short daily sessions.","Log your results","catclicker"]]}
+  ]
+ }
+};
+const TROUBLE = [
+ ["My pet won't take treats during training","Your pet is stressed or full. Train before meals, in a quieter room, and use a higher value treat."],
+ ["My dog won't sit (or down)","Move the lure more slowly and keep it at nose level. For Down, reward small steps first: head lowering, then elbows bending."],
+ ["My dog keeps breaking the stay","You changed too much at once. Change only one thing: time, distance or distractions. Go back to a stay your dog can do and build again."],
+ ["My dog ignores recall outside","The outdoor world is more interesting than you. Use the long line, your best treats, run away from your dog, and call less often but always reward."],
+ ["My dog still pulls on the leash","Stop every single time the leash gets tight, and reward more often at your leg. Shorter walks with more sniff breaks help too."],
+ ["My cat walks away from training","That's the end of the session. Cats prefer 2–3 minute sessions. Try again later, before a meal."],
+ ["My cat is scared of the carrier","Go back to the last step your cat was relaxed with. Never push your cat inside. Some cats need two weeks of the early steps."],
+ ["I missed a few days","No problem. Repeat the last day you completed, then continue. Skills fade slowly, and a short review brings them back."],
+ ["Something seems wrong with my pet's health","Stop training and call your vet. Sudden aggression, accidents or pain need a professional."]
+];
+
+const KEY = "pawschool-fasttrack-v1";
+let S = { track: "dog", done: { dog: [], cat: [] } };
+try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.done) S = v; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+function render() {
+  const P = PLAN[S.track], done = S.done[S.track];
+  document.getElementById("title").textContent = P.title;
+  document.querySelectorAll("[data-track]").forEach(b => b.setAttribute("aria-pressed", b.dataset.track === S.track));
+  let n = 0, next = null;
+  const html = P.weeks.map(w => `<section class="week"><div class="week-head"><h2>${w.t}</h2><span>Days ${n + 1}–${n + w.days.length}</span></div><p>${w.d}</p><div class="days">${
+    w.days.map(([t, d, goal, lesson, check]) => { n++;
+      const isDone = done.includes(n); if (!isDone && next === null) next = n;
+      return `<div class="day ${check ? "check" : ""} ${isDone ? "done" : ""} ${next === n ? "next" : ""}" id="day-${n}">
+        <span class="dnum"><small>Day</small>${n}</span>
+        <div class="dbody"><h3>${t}</h3><p>${d}</p><div class="meta"><span class="chip goal">Goal: ${goal}</span>${check ? '<span class="chip">Checkpoint</span>' : ""}<a href="${L(lesson)}">Open lesson →</a></div></div>
+        <input class="tick" type="checkbox" id="tick-${S.track}-${n}" data-n="${n}" ${isDone ? "checked" : ""} aria-label="Mark day ${n} done">
+      </div>`; }).join("")}</div></section>`).join("");
+  document.getElementById("plan").innerHTML = html;
+  document.getElementById("bar").style.width = (done.length / 30 * 100) + "%";
+  document.getElementById("count").textContent = `${done.length} / 30 days`;
+  const tb = document.getElementById("todayBtn");
+  tb.textContent = next ? `Go to today's mission · Day ${next}` : "Plan complete! Review any day";
+  tb.onclick = e => { e.preventDefault(); const el = document.getElementById("day-" + (next || 1)); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  document.querySelectorAll(".tick").forEach(cb => cb.onchange = () => {
+    const d = +cb.dataset.n, arr = S.done[S.track];
+    if (cb.checked) { if (!arr.includes(d)) arr.push(d); } else S.done[S.track] = arr.filter(x => x !== d);
+    save(); render();
+  });
+}
+document.querySelectorAll("[data-track]").forEach(b => b.onclick = () => { S.track = b.dataset.track; save(); render(); });
+document.getElementById("trouble").innerHTML = TROUBLE.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+render();
+</script>
+</body>
+</html>
